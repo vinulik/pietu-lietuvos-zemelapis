@@ -1,0 +1,47 @@
+{
+  "_readme": "",
+  "_updated": "2026-08-12",
+  "byAddress": {},
+  "byName": {
+    "veisiejų regioninio parko lankytojų centras": [
+      54.1000248,
+      23.6928727
+    ],
+    "metelių apžvalgos bokštas": [
+      54.2955864,
+      23.7426649
+    ],
+    "metelių regioninio parko lankytojų centras": [
+      54.2836107,
+      23.7407749
+    ],
+    "prelomciškės piliakalnis": [
+      54.3125,
+      23.6551389
+    ],
+    "rudaminos piliakalnis": [
+      54.2823333,
+      23.4414167
+    ],
+    "rudaminos švč. trejybės bažnyčia": [
+      54.2886647,
+      23.4494849
+    ],
+    "aštriosios kirsnos dvaras": [
+      54.3041196,
+      23.3916481
+    ],
+    "vainežerio dvaro parkas": [
+      54.073261,
+      23.667288
+    ],
+    "šlavantų piliakalnis": [
+      54.1586389,
+      23.6495556
+    ],
+    "giraitės piliakalnis": [
+      54.2733333,
+      23.5988056
+    ]
+  }
+}
