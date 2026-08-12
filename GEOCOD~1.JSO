@@ -1,0 +1,35 @@
+{
+  "_readme": "Koordinačių podėlis. Raktas = normalizuotas adresas (F stulpelis) arba objekto pavadinimas (C stulpelis): mažosiomis raidėmis, sutraukti tarpai. Puslapis pirmiausia ieško čia; jei nerado – kreipiasi į Nominatim ir rezultatą laiko naršyklėje. Rankiniu būdu pataisius koordinates čia, jos turi pirmenybę prieš bet kokį automatinį paieškos rezultatą.",
+  "_updated": "2026-08-13",
+  "byAddress": {
+    "vilniaus al. 7, druskininkai, 66117 druskininkų sav.": [54.02240, 23.97700],
+    "turistų g. 1, druskininkai, 66164 druskininkų sav.": [54.01800, 23.98650],
+    "sausoji g. 1, druskininkai, 66165 druskininkų sav.": [54.01970, 23.97440],
+    "m. k. čiurlionio g. 59, druskininkai, 66119 druskininkų sav.": [54.01630, 23.97990],
+    "m. k. čiurlionio g. 116, druskininkai, 66161 druskininkų sav.": [54.00900, 23.98650],
+    "raigardo slėnis, a4, 66443 druskininkų sav.": [54.00000, 23.95000],
+    "švendubrė, 66444 druskininkų sav.": [53.98700, 23.98000]
+  },
+  "byName": {
+    "veisiejų regioninio parko lankytojų centras": [54.09960, 23.69280],
+    "ančios ežeras": [54.10500, 23.68500],
+    "metelių regioninio parko aukštapelkė": [54.34500, 23.68000],
+    "metelių apžvalgos bokštas": [54.34800, 23.64400],
+    "dusios ežeras": [54.36300, 23.59500],
+    "metelių regioninio parko lankytojų centras": [54.34870, 23.64700],
+    "pėsčiųjų pažintinis takas prelomciškės kalvomis": [54.37200, 23.56100],
+    "prelomciškės piliakalnis": [54.37700, 23.56200],
+    "rudaminos piliakalnis": [54.22600, 23.51800],
+    "rudaminos švč. trejybės bažnyčia": [54.22440, 23.52360],
+    "aštriosios kirsnos dvaras": [54.30370, 23.45730],
+    "vainežerio dvaro parkas": [54.12420, 23.74330],
+    "šlavantų piliakalnis": [54.16900, 23.75900],
+    "šlavanto kraštovaizdis / regykla": [54.17200, 23.76800],
+    "vilko šaltinis": [54.11800, 23.69600],
+    "šiaurinės ančios ežero pakrantės pažintinis takas": [54.11200, 23.68800],
+    "snaigyno ežeras": [54.10500, 23.73000],
+    "šlavanto ežeras": [54.16900, 23.76200],
+    "papėčių piliakalnis": [54.33000, 23.61000],
+    "giraitės piliakalnis": [54.34000, 23.58000]
+  }
+}

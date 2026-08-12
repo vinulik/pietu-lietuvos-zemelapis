@@ -1,67 +1,98 @@
 # Pietų Lietuvos lankytini objektai
 
-Interaktyvus Druskininkų ir Lazdijų krašto lankytinų objektų žemėlapis (43 objektai).
-Interactive map of 43 attractions in southern Lithuania.
+Interaktyvus Druskininkų ir Lazdijų krašto lankytinų objektų žemėlapis.
+Interactive map of attractions in southern Lithuania.
 
-**Live:** `https://<jūsų-vardas>.github.io/<repo>/` *(atnaujinkite paskelbę)*
-
----
-
-## Kaip paskelbti / How to publish
-
-1. Susikurkite GitHub paskyrą (jei dar neturite) — github.com
-2. **New repository** → pavadinimas, pvz. `pietu-lietuvos-zemelapis` → **Public** → Create
-3. **Add file → Upload files** → įkelkite `index.html`, `.nojekyll` ir šį `README.md` → Commit
-4. **Settings → Pages** → *Source:* **Deploy from a branch** → *Branch:* `main`, folder `/ (root)` → Save
-5. Po 1–2 min adresas bus `https://<vardas>.github.io/<repo>/`
-
-Failo redagavimas: repozitorijoje spustelėkite `index.html` → pieštuko ikoną → Commit. Puslapis persikraus per minutę.
-
-> Jei įkeliant `.nojekyll` nematote (paslėptas failas), galite jo ir nepridėti — šiam puslapiui jis nebūtinas, tik apsidraudžia nuo Jekyll apdorojimo.
+**Live:** `https://<jūsų-vardas>.github.io/<repo>/`
+**Duomenys:** [Google Sheets lentelė](https://docs.google.com/spreadsheets/d/1wFzMEKsPDbCPEHqKhwgpp1BhFin_2-hHZ9L4if5GhYc/edit)
 
 ---
 
-## Kas viduje / What's in the file
+## Kaip atnaujinti žemėlapį
 
-Vienas savarankiškas HTML failas. Priklausomybės kraunamos iš CDN:
+**Redaguojate lentelę → atnaujinate puslapį. Viskas.**
 
-- **Leaflet 1.9.4** (unpkg) — žemėlapio biblioteka
-- **OpenStreetMap** kaladėlės (tiles)
+Puslapis kiekvieną kartą kraunasi tiesiai iš Google Sheets, todėl naujų failų į GitHub kelti nereikia. Pridėjus eilutę, pakeitus aprašymą ar koordinates, pakeitimas matomas iškart (jei ne — spauskite mygtuką **Atnaujinti** viršuje, jis apeina naršyklės podėlį).
 
-Reikalingas interneto ryšys. Duomenys (`PLACES` masyvas) yra tame pačiame faile, apie 60 % failo — juos galima redaguoti tiesiog tekstiniame redaktoriuje.
-
-**Žemėlapio vaizdai:** bendras, Druskininkų centras, Druskininkų kraštas, Veisiejų regioninis parkas, Metelių regioninis parkas, Rudamina–Aštrioji Kirsna.
+Vienintelė išimtis aprašyta skyriuje „Koordinačių podėlis" žemiau.
 
 ---
 
-## ⚠️ Koordinačių tikslumas / Coordinate accuracy
+## Kaip nustatomas smeigtuko taškas
 
-Iš 43 objektų **16 turi koordinates iš originalios lentelės** (tikslios), o **27 buvo geokoduoti pagal pavadinimą ir adresą** — jie žemėlapyje pažymėti geltonu apvadu ir ženkleliu „koordinatės apytikslės".
+Kiekvienai eilutei taikoma trijų pakopų logika:
 
-Prieš skelbiant plačiajai auditorijai verta patikslinti bent šiuos, kur lentelėje nebuvo jokios nuorodos į konkrečią vietą:
+| Pakopa | Sąlyga | Rezultatas | Žymėjimas |
+|--------|--------|-----------|-----------|
+| 1 | **E stulpelyje** yra koordinatės | Smeigtukas ten | baltas apvadas |
+| 2 | E tuščias, bet **F stulpelyje** yra adresas | Ieškoma pagal adresą | mėlynas apvadas |
+| 3 | E ir F tušti | Ieškoma pagal **C stulpelio** pavadinimą | **geltonas apvadas** – apytiksliai |
 
-| Nr. | Objektas | Kodėl abejotina |
-|-----|----------|-----------------|
-| 17 | Metelių RP aukštapelkė | Nenurodyta, kuri iš parko pelkių / kur takas |
-| 30 | Metelių RP lankytojų centras | Aprašyme „prie Dusios", bet direkcija Metelių k. |
-| 43 | Papėčių piliakalnis | Tik bendra nuoroda į parką |
-| 44 | Giraitės piliakalnis | Tik bendra nuoroda į parką |
+Koordinatės E stulpelyje visada turi pirmenybę. Jei E stulpelyje įrašyta kažkas neatpažįstamo (arba taškas ne Lietuvoje), eilutė automatiškai krenta į 2 pakopą, o iš jos – į 3.
 
-Likusieji 23 apytiksliai taškai yra kelių šimtų metrų tikslumo — tinka orientuotis, bet ne navigacijai „iki durų".
+**Norite pataisyti apytikslį tašką?** Įrašykite tikslias koordinates lentelės E stulpelyje (`54.1234, 23.5678`). Smeigtukas persikels ir taps baltas.
 
-Koordinates keisti: faile raskite objekto eilutę pagal `name:` ir pataisykite `lat:` / `lng:`. Pataisę pakeiskite `src:"approx"` į `src:"sheet"`, kad dingtų įspėjimas.
-
----
-
-## Kaladėlių naudojimas / Tile usage
-
-OpenStreetMap viešieji serveriai skirti nedideliam srautui. Jei puslapis sulauks daug lankytojų, pereikite prie **Carto**, **MapTiler** ar **Stadia Maps** (nemokami planai) — pakeiskite vieną `L.tileLayer(...)` eilutę faile.
-
-Atribucija („© OpenStreetMap contributors") privaloma ir jau įdėta — jos nešalinkite.
+Dabartinė padėtis: 16 objektų su tiksliomis koordinatėmis, 7 pagal adresą, 20 pagal pavadinimą.
 
 ---
 
-## Licencija / Licence
+## Koordinačių podėlis (`geocode.json`)
 
-Žemėlapio kaladėlės © OpenStreetMap contributors (ODbL).
-Objektų aprašymai — iš originalios lentelės; prieš platinant patikrinkite jų autorystę ir naudojimo teises.
+Paieška pagal adresą ar pavadinimą vykdoma per OpenStreetMap Nominatim. Kad kiekvienas lankytojas nesiųstų dešimčių užklausų, visos jau žinomos koordinatės surašytos į `geocode.json`. Puslapis pirmiausia žiūri ten.
+
+**Šiuo metu podėlyje yra visi 27 objektai be koordinačių, todėl įprastai kraunant puslapį jokių paieškos užklausų nesiunčiama.**
+
+Kas nutinka pridėjus naują eilutę be koordinačių ir be adreso:
+
+1. Puslapis suranda tašką per Nominatim (po vieną užklausą per sekundę) ir parodo smeigtuką iškart.
+2. Rezultatas išsaugomas tos naršyklės atmintyje, todėl jums pačiam kartojant nebeieškoma.
+3. Šone atsiranda pasiūlymas **atsisiųsti atnaujintą `geocode.json`**. Įkelkite jį į GitHub vietoj senojo – tada ir kiti lankytojai gaus tašką be paieškos.
+
+Tai vienintelis atvejis, kai reikia ką nors kelti į GitHub, ir jis nebūtinas – be jo žemėlapis vis tiek veikia, tik lėčiau užsikrauna.
+
+Jei objekto rasti nepavyksta, jis parodomas raudoname sąraše „Nerasta koordinačių" ir smeigtuko negauna. Sprendimas – įrašyti koordinates E stulpelyje.
+
+Koordinates `geocode.json` galima taisyti ir ranka. Raktas – normalizuotas adresas arba pavadinimas: mažosiomis raidėmis, sutraukti tarpai, diakritiniai ženklai paliekami.
+
+---
+
+## Failai
+
+| Failas | Paskirtis |
+|--------|-----------|
+| `index.html` | Visas žemėlapis. Leaflet ir OSM kraunami iš CDN |
+| `geocode.json` | Koordinačių podėlis (žr. aukščiau) |
+| `.nojekyll` | Neleidžia GitHub Pages apdoroti failų per Jekyll |
+
+Jei lentelė kada nors taptų nepasiekiama, `index.html` viduje yra minimali atsarginė kopija – žemėlapis parodys smeigtukus ir pavadinimus, bet be aprašymų, ir įspės raudona juosta.
+
+---
+
+## Nustatymai `index.html` viršuje
+
+```js
+const SHEET_ID  = '1wFzMEKsPDbCPEHqKhwgpp1BhFin_2-hHZ9L4if5GhYc';
+const SHEET_GID = '0';        // lapo (tab) ID
+const PUB_CSV_URL = '';       // neprivaloma atsarginė nuoroda
+```
+
+`PUB_CSV_URL` naudinga, jei gviz nuoroda kada nors nustotų veikti: **Failas → Bendrinti → Paskelbti žiniatinklyje → CSV**, gautą nuorodą įklijuokite visą.
+
+Stulpeliai atpažįstami pagal antraštės tekstą (`objekto pavadinimas`, `koordinat`, `adresas` ir t. t.), o ne pagal padėtį — stulpelius galima laisvai perstumdyti, svarbu nekeisti antraščių pavadinimų.
+
+---
+
+## Svarbu
+
+**Lentelė turi likti pasiekiama be prisijungimo.** Puslapis skaito ją iš naršyklės, todėl uždarius prieigą žemėlapis nustos rodyti duomenis. Matoma tik tai, kas yra šiame lape — bet vertėtų prisiminti, kad viskas, ką įrašysite į lentelę, taps vieša.
+
+**Kaladėlės.** OpenStreetMap viešieji serveriai skirti nedideliam srautui. Sulaukus daug lankytojų verta pereiti prie Carto, MapTiler ar Stadia Maps — pakeičiama viena `L.tileLayer(...)` eilutė. Atribucija privaloma ir jau įdėta.
+
+**Nominatim.** Nemokama paslauga su ribojimu ~1 užklausa per sekundę. Podėlis tam ir skirtas, kad ribos nebūtų pasiektos. Nedarykite taip, kad puslapis kiekvieną kartą ieškotų dešimčių objektų — vietoj to papildykite `geocode.json` arba E stulpelį.
+
+---
+
+## Licencija
+
+Kaladėlės ir geokodavimas © OpenStreetMap contributors (ODbL).
+Objektų aprašymai — iš lentelės; prieš platinant patikrinkite jų autorystę ir naudojimo teises.
