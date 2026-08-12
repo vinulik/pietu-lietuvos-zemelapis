@@ -36,11 +36,15 @@ Dabartinė padėtis: 16 objektų su tiksliomis koordinatėmis, 7 pagal adresą, 
 
 ---
 
-## Koordinačių podėlis (`geocode.json`)
+## Koordinačių podėlis
 
-Paieška pagal adresą ar pavadinimą vykdoma per OpenStreetMap Nominatim. Kad kiekvienas lankytojas nesiųstų dešimčių užklausų, visos jau žinomos koordinatės surašytos į `geocode.json`. Puslapis pirmiausia žiūri ten.
+Paieška pagal adresą ar pavadinimą vykdoma per OpenStreetMap Nominatim. Kad kiekvienas lankytojas nesiųstų dešimčių užklausų, visos jau žinomos koordinatės **įrašytos pačiame `index.html`** (kintamasis `EMBEDDED_GEO`).
 
-**Šiuo metu podėlyje yra visi 27 objektai be koordinačių, todėl įprastai kraunant puslapį jokių paieškos užklausų nesiunčiama.**
+**Šiuo metu ten yra visi 27 objektai be koordinačių, todėl įprastai kraunant puslapį jokių paieškos užklausų nesiunčiama.**
+
+Failas `geocode.json` yra **neprivalomas**. Jei jį įkelsite, jo reikšmės papildys įmontuotas ir turės pirmenybę — patogu norint pataisyti tašką neliečiant `index.html`. Jei failo nėra, puslapis tyliai naudoja įmontuotą podėlį.
+
+> Ankstesnė versija be šio failo neveikė – visi 27 objektai keliaudavo į Nominatim, o tokie pavadinimai kaip „Šlavanto kraštovaizdis / regykla" ar „Pėsčiųjų pažintinis takas Prelomciškės kalvomis" OSM duomenyse neegzistuoja, todėl likdavo nerasti. Dabar tai nebeįmanoma.
 
 Kas nutinka pridėjus naują eilutę be koordinačių ir be adreso:
 
@@ -58,11 +62,11 @@ Koordinates `geocode.json` galima taisyti ir ranka. Raktas – normalizuotas adr
 
 ## Failai
 
-| Failas | Paskirtis |
-|--------|-----------|
-| `index.html` | Visas žemėlapis. Leaflet ir OSM kraunami iš CDN |
-| `geocode.json` | Koordinačių podėlis (žr. aukščiau) |
-| `.nojekyll` | Neleidžia GitHub Pages apdoroti failų per Jekyll |
+| Failas | Būtinas | Paskirtis |
+|--------|:---:|-----------|
+| `index.html` | taip | Visas žemėlapis kartu su koordinačių podėliu. Leaflet ir OSM kraunami iš CDN |
+| `geocode.json` | ne | Podėlio papildymas / pataisymai (žr. aukščiau) |
+| `.nojekyll` | ne | Neleidžia GitHub Pages apdoroti failų per Jekyll |
 
 Jei lentelė kada nors taptų nepasiekiama, `index.html` viduje yra minimali atsarginė kopija – žemėlapis parodys smeigtukus ir pavadinimus, bet be aprašymų, ir įspės raudona juosta.
 
