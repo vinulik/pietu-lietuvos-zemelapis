@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interaktyvus Pietų Lietuvos lankytinų objektų žemėlapis: Druskininkų ir Lazdijų kraštas, 43 objektai. Interactive map of 43 attractions in southern Lithuania.">
+<meta property="og:title" content="Pietų Lietuvos lankytini objektai">
+<meta property="og:description" content="Druskininkų ir Lazdijų kraštas · 43 objektai · Interactive map of southern Lithuania">
+<meta property="og:type" content="website">
+<meta name="robots" content="index, follow">
+<title>Pietų Lietuvos lankytini objektai / Southern Lithuania Attractions</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2933}
+  #wrap{display:flex;height:100%;}
+  #side{width:330px;flex:0 0 330px;background:#f7f8f9;border-right:1px solid #dfe3e6;display:flex;flex-direction:column;overflow:hidden}
+  #head{padding:16px 16px 12px;border-bottom:1px solid #dfe3e6;background:#fff}
+  h1{font-size:16px;margin:0 0 4px;line-height:1.3}
+  .sub{font-size:12px;color:#6b7580;line-height:1.4}
+  #controls{padding:12px 16px;border-bottom:1px solid #dfe3e6;background:#fff}
+  label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#6b7580;margin:0 0 4px;font-weight:600}
+  select,input[type=search]{width:100%;padding:7px 8px;font-size:13px;border:1px solid #cfd4d9;border-radius:6px;background:#fff;font-family:inherit}
+  select{margin-bottom:10px}
+  .chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .chip{font-size:11px;padding:4px 9px;border-radius:99px;border:1px solid #cfd4d9;background:#fff;cursor:pointer;user-select:none}
+  .chip.on{background:#1f2933;color:#fff;border-color:#1f2933}
+  #list{overflow-y:auto;flex:1;padding:4px 0 24px}
+  .item{padding:9px 16px;border-bottom:1px solid #eceff1;cursor:pointer;display:flex;gap:9px;align-items:flex-start}
+  .item:hover{background:#eef2f5}
+  .num{flex:0 0 22px;height:22px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .nm{font-size:13px;line-height:1.35}
+  .meta{font-size:11px;color:#7b8590;margin-top:2px}
+  #map{flex:1;height:100%}
+  .leaflet-popup-content{margin:12px 14px;width:290px!important}
+  .pop-t{font-size:14px;font-weight:700;margin:0 0 2px;line-height:1.3}
+  .pop-en{font-size:11px;color:#7b8590;font-style:italic;margin-bottom:8px}
+  .pop-b{font-size:12px;line-height:1.5;margin:0 0 7px}
+  .pop-b.en{color:#4a545e}
+  .pop-f{font-size:11px;color:#6b7580;border-top:1px solid #eceff1;padding-top:7px;margin-top:8px}
+  .pop-f a{color:#1a6ec0}
+  .badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;background:#eceff1;margin-right:5px}
+  .badge.approx{background:#fdf0d5;color:#8a5a00}
+  .note{font-size:11px;color:#8a5a00;background:#fdf0d5;padding:8px 16px;line-height:1.4;border-bottom:1px solid #f2e2bf}
+  @media(max-width:800px){#wrap{flex-direction:column}#side{width:100%;flex:0 0 auto;max-height:45%}#map{flex:1}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="side">
+    <div id="head">
+      <h1>Pietų Lietuvos lankytini objektai</h1>
+      <div class="sub">Druskininkų (20) ir Lazdijų (23) kraštas · 43 objektai<br>Southern Lithuania · 43 locations</div>
+    </div>
+    <div id="controls">
+      <label for="area">Žemėlapis / Map view</label>
+      <select id="area"></select>
+      <label for="q">Paieška / Search</label>
+      <input type="search" id="q" placeholder="Objekto pavadinimas...">
+      <div class="chips">
+        <div class="chip on" data-r="Druskininkai">Druskininkai</div>
+        <div class="chip on" data-r="Lazdijai">Lazdijai</div>
+      </div>
+    </div>
+    <div class="note" id="note">Geltoni numeriai = koordinatės apytikslės (lentelėje jų nebuvo, geokoduota pagal pavadinimą). Prieš kelionę verta patikslinti.</div>
+    <div id="list"></div>
+  </div>
+  <div id="map"></div>
+</div>
+<script>
+// Objektų duomenys / Location data
+// coordSource: "sheet" = koordinatės iš lentelės, "approx" = apytikslės (geokoduota pagal pavadinimą/adresą)
+const PLACES = [
+{nr:1,region:"Druskininkai",area:"dr-centras",name:"Lynų kelias",nameEn:"Cable Car",lat:54.0238,lng:23.9725,src:"sheet",fee:"Mokama",url:"https://www.lynukelias.lt/",
+lt:"Druskininkų lynų kelias jungia kurorto centrą su kitoje Nemuno pusėje esančia „Snow Arena“. Kabinos kyla virš Nemuno ir pušynų, todėl kelionė kartu yra trumpa panoraminė ekskursija.",
+en:"The Druskininkai Cable Car connects the resort centre with Snow Arena on the opposite bank of the Nemunas. The cabins travel above the river and pine forest, turning a short ride into a panoramic sightseeing experience."},
+
+{nr:2,region:"Druskininkai",area:"dr-centras",name:"Gydyklų parko muzikinis fontanas",nameEn:"Musical Fountain, Spa Park",lat:54.02240,lng:23.97700,src:"approx",fee:"Nemokama",url:"https://druskininkai.lt/laisvalaikis/muzikinis-fontanas/",
+lt:"Pačiame kurorto centre esantis muzikinis fontanas yra viena populiariausių Druskininkų susibūrimo vietų. Šiltuoju metų laiku vandens srovės juda pagal muziką, o sutemus pasirodymą papildo šviesos.",
+en:"Located in the heart of the resort, the Musical Fountain is one of Druskininkai's most popular meeting places. Water jets move to music and evening performances are enhanced by lights."},
+
+{nr:3,region:"Druskininkai",area:"dr-centras",name:"Vijūnėlės parkas ir Druskonio ežeras",nameEn:"Vijūnėlė Park & Lake Druskonis",lat:54.01800,lng:23.98650,src:"approx",fee:"Nemokama",url:"https://druskininkai.lt/",
+lt:"Viena gražiausių žaliųjų erdvių Druskininkų centre. Takai driekiasi prie Vijūnėlės tvenkinio ir Druskonio ežero. Pavasarį parkas išgarsėja tūkstančiais žydinčių narcizų.",
+en:"One of the most attractive green spaces in central Druskininkai. Paths follow Vijūnėlė Pond and Lake Druskonis. In spring the park becomes famous for thousands of blooming daffodils."},
+
+{nr:4,region:"Druskininkai",area:"dr-centras",name:"K. Dineikos sveikatingumo parkas",nameEn:"K. Dineika Wellness Park",lat:54.01970,lng:23.97440,src:"approx",fee:"Nemokama",url:"https://www.atraskdzukija.lt/lankytinos-vietos/karolio-dineikos-sveikatingumo-parkas/",
+lt:"Tęsia senąją Druskininkų gydymo oru, vandeniu, saule ir judėjimu tradiciją. Pušyne prie Ratnyčėlės įrengti takai, poilsio terasos, kaskadinės maudyklės ir pėdų masažo baseinas.",
+en:"Continues the old Druskininkai tradition of using air, water, sunlight and movement for wellbeing. Set in pine forest beside the Ratnyčėlė, with walking paths, terraces, cascading pools and a foot-massage pool."},
+
+{nr:5,region:"Druskininkai",area:"dr-centras",name:"Miesto muziejus – vila „Linksma“",nameEn:"City Museum – Villa Linksma",lat:54.01630,lng:23.97990,src:"approx",fee:"Mokamas muziejus",url:"https://renginiai.druskininkai.lt/vieta/66/druskininku-miesto-muziejus",
+lt:"Druskonio ežero pakrantėje stovinti vila „Linksma“ – vienas puošniausių Druskininkų istorinių pastatų. Šiandien čia veikia miesto muziejus, pasakojantis, kaip mineralinių šaltinių gyvenvietė išaugo į garsų kurortą.",
+en:"Villa Linksma beside Lake Druskonis is one of the most elegant historic buildings in Druskininkai. Today it houses the City Museum, telling how a settlement known for mineral springs became a famous spa resort."},
+
+{nr:6,region:"Druskininkai",area:"dr-centras",name:"Girios Aidas",nameEn:"Girios Aidas (Echo of the Forest)",lat:54.00900,lng:23.98650,src:"approx",fee:"Mokama",url:"https://druskininkai.lt/",
+lt:"Skirtas vienam svarbiausių Dzūkijos simbolių – miškui. Neįprastas medinis pastatas primena pasakų namą, o ekspozicijose pristatomi Lietuvos miškai, gyvūnai, paukščiai ir miškininkystės istorija.",
+en:"Dedicated to one of the defining features of Dzūkija – its forests. The unusual wooden museum resembles a fairy-tale house, with exhibitions on Lithuanian woodland, animals, birds and forestry traditions."},
+
+{nr:7,region:"Druskininkai",area:"dr-regionas",name:"Grūto parkas",nameEn:"Grūtas Park",lat:54.0220,lng:24.0790,src:"sheet",fee:"Mokama",url:"https://grutoparkas.lt/",
+lt:"Viena neįprasčiausių istorinių vietų Lietuvoje. Atkūrus nepriklausomybę pašalintos sovietinės skulptūros surinktos šiame parke – ne šlovinimo, o neįprasto susidūrimo su XX a. istorija vieta.",
+en:"One of Lithuania's most unusual historical attractions. Soviet monuments removed from public spaces after independence were brought here — not a celebration, but an unsettling encounter with a difficult chapter of 20th-century history."},
+
+{nr:8,region:"Druskininkai",area:"dr-centras",name:"Švč. M. Marijos Škaplierinės bažnyčia",nameEn:"Church of Our Lady of the Scapular",lat:54.017392,lng:23.974722,src:"sheet",fee:"Nemokama",url:"https://druskininkai.lt/",
+lt:"Raudonų plytų neogotikinė bažnyčia – vienas ryškiausių Druskininkų centro architektūrinių akcentų. Dabartinė šventovė iškilo XX a. pirmoje pusėje, kai kurortas sparčiai augo.",
+en:"This red-brick Neo-Gothic church is one of the most distinctive landmarks in central Druskininkai, completed in the first half of the 20th century when the resort was growing rapidly."},
+
+{nr:10,region:"Druskininkai",area:"dr-regionas",name:"Raigardo slėnis",nameEn:"Raigardas Valley",lat:54.00000,lng:23.95000,src:"approx",fee:"Nemokama",url:"https://www.atraskdzukija.lt/lankytinos-vietos/raigardo-slenis/",
+lt:"Vienas įspūdingiausių kraštovaizdžių Druskininkų apylinkėse. Legenda pasakoja apie turtingą, bet nuodėmingą Raigardo miestą, kurį prarijo žemė; sakoma, kad kartais iš požemių dar girdimi jo varpai. Slėnis įkvėpė M. K. Čiurlionio triptiką „Raigardas“.",
+en:"One of the most impressive landscapes around Druskininkai. Legend tells of a wealthy but sinful city swallowed by the earth, whose bells can still be heard underground. The valley inspired Čiurlionis's triptych 'Raigardas'."},
+
+{nr:11,region:"Druskininkai",area:"dr-regionas",name:"Švendubrės Velnio akmuo",nameEn:"Švendubrė Devil's Stone",lat:53.98700,lng:23.98000,src:"approx",fee:"Nemokama",url:"https://www.pamatyklietuvoje.lt/lankytinos-vietos/svendubres-velnio-akmuo/6810",
+lt:"Didžiulis ledynmečio paliktas granito riedulys, kurio virš žemės esanti dalis siekia daugiau kaip 7 metrus. Folkloras jį sieja su velniu ir prasmegusiu Raigardo miestu.",
+en:"A huge granite boulder left by the Ice Age; the visible part is more than seven metres long. Local folklore links it to the devil and the lost city of Raigardas."},
+
+{nr:12,region:"Druskininkai",area:"dr-centras",name:"Grožio šaltinis",nameEn:"Beauty Spring",lat:54.022839,lng:23.976840,src:"sheet",fee:"Nemokama",url:"https://druskininkai.lt/zaliosios-erdves/grozio-saltinis/",
+lt:"Pats sūriausias ir giliausias Druskininkų mineralinio vandens šaltinis – vanduo kyla iš daugiau kaip 300 m gylio. Tradiciškai juo prausiamas veidas ir rankos. Legenda sūrius šaltinius sieja su kunigaikštienės ašaromis.",
+en:"The deepest and saltiest mineral spring in Druskininkai, rising from over 300 metres underground. Visitors traditionally wash face and hands with it. A legend connects the salty springs with a princess's tears."},
+
+{nr:13,region:"Druskininkai",area:"dr-regionas",name:"Leipalingio dvaras",nameEn:"Leipalingis Manor",lat:54.098228,lng:23.860220,src:"sheet",fee:"Dalis / ekspozicija gali būti mokama",url:"https://druskininkai.lt/laisvalaikis/leipalingio-dvaras/",
+lt:"Minimas nuo XVI a., primena Lietuvos dvarų kultūrą. Klasicistiniame pastate veikia kraštotyros muziejus. Dvaro istorija susijusi su Sapiegomis ir kitomis didikų giminėmis.",
+en:"Recorded from the 16th century, this Classical-style manor houses a local history museum. The estate was connected with several noble families, including the Sapiehas."},
+
+{nr:14,region:"Druskininkai",area:"dr-regionas",name:"Černiauskų (Leipalingio) piliakalnis",nameEn:"Černiauskai / Leipalingis Hillfort",lat:54.070273,lng:23.867167,src:"sheet",fee:"Nemokama",url:"https://www.vle.lt/straipsnis/cerniausku-piliakalnis/",
+lt:"Vienintelis piliakalnis Druskininkų savivaldybėje. Vietos pasakojimai jį apipina legendomis apie raganą ir po žeme prasmegusius rūmus.",
+en:"The only hillfort in Druskininkai Municipality. Local stories surround it with legends of a witch and a palace that disappeared beneath the earth."},
+
+{nr:15,region:"Druskininkai",area:"dr-regionas",name:"A. Česnulio skulptūrų parkas",nameEn:"A. Česnulis Sculpture Park",lat:53.990200,lng:24.037500,src:"sheet",fee:"Mokama",url:"https://www.atraskdzukija.lt/",
+lt:"Menininko sukurta erdvė miške prie Ratnyčėlės. Medinės skulptūros įkvėptos lietuvių pasakų, legendų ir kasdienio gyvenimo; vienas ryškiausių objektų – paties menininko pastatytas vėjo malūnas.",
+en:"An artistic landscape in the forest beside the Ratnyčėlė. Wooden sculptures inspired by Lithuanian folklore appear among the trees, alongside a windmill built by the artist himself."},
+
+{nr:16,region:"Druskininkai",area:"dr-centras",name:"Apverstas namas",nameEn:"Upside-Down House",lat:54.019519,lng:23.974171,src:"sheet",fee:"Mokama",url:"",
+lt:"Populiari pramoginė kurorto lankytina vieta Druskininkų centre.",
+en:"A popular novelty attraction in central Druskininkai."},
+
+{nr:18,region:"Druskininkai",area:"dr-regionas",name:"Saulės takas palei Ratnyčėlę",nameEn:"Sun Trail along the Ratnyčėlė",lat:54.005245,lng:23.991310,src:"sheet",fee:"Nemokama",url:"https://renginiai.druskininkai.lt/vieta/570/saules-takas",
+lt:"Vingiuoja Ratnyčėlės pakrantėmis, pušynais, pro tvenkinius ir medinius tiltelius. Druskininkuose dozuotas vaikščiojimas istoriškai buvo sveikatinimo priemonė – gydytojas galėdavo paskirti konkretų nueinamą atstumą.",
+en:"Follows the Ratnyčėlė through pine forest, past ponds and wooden bridges. In Druskininkai, measured walking was historically a wellness practice, with patients prescribed specific distances."},
+
+{nr:19,region:"Druskininkai",area:"dr-centras",name:"Lenktas tiltelis ir Ratnyčėlės žiotys",nameEn:"Arched Bridge & Ratnyčėlė Mouth",lat:54.018883,lng:23.980342,src:"sheet",fee:"Nemokama",url:"https://druskininkai.lt/lenktas-tiltelis/",
+lt:"Prie Ratnyčėlės ir Nemuno santakos stovi dailus arkinis pėsčiųjų tiltelis. Nedidelė, bet fotogeniška vieta, kur susitinka dvi upės ir miesto parkai.",
+en:"A graceful arched pedestrian bridge near the confluence of the Ratnyčėlė and the Nemunas. A small but photogenic corner where two rivers and the resort's parks meet."},
+
+{nr:20,region:"Druskininkai",area:"dr-regionas",name:"Liškiavos vienuolynas ir Švč. Trejybės bažnyčia",nameEn:"Liškiava Monastery & Holy Trinity Church",lat:54.080326,lng:24.057755,src:"sheet",fee:"Dalis / ekspozicija gali būti mokama",url:"https://druskininkai.lt/",
+lt:"Ant aukšto Nemuno kranto stovintis barokinis dominikonų vienuolyno ir bažnyčios ansamblis. Netoliese – piliakalnis ir nebaigtos statyti mūrinės pilies liekanos.",
+en:"A Baroque Dominican monastery and church high above the Nemunas. A nearby hillfort and the remains of an unfinished stone castle represent even earlier periods."},
+
+{nr:21,region:"Druskininkai",area:"dr-centras",name:"Mineralinio vandens biuvetė",nameEn:"Mineral Water Pump Room",lat:54.021635,lng:23.977141,src:"sheet",fee:"Nemokama",url:"https://druskininkai.lt/",
+lt:"Speciali vieta mineraliniam vandeniui gerti. Miesto pavadinimas siejamas su druska. Dar iki oficialaus kurorto atsiradimo vietiniai pastebėjo, kad šaltinių vanduo padeda žaizdotoms kojoms.",
+en:"A drinking hall for mineral water. The town's name comes from 'druska' (salt). Long before the resort was founded, locals noticed the spring water helped heal wounded legs."},
+
+{nr:22,region:"Druskininkai",area:"dr-centras",name:"Meilės salos atodanga",nameEn:"Meilės Sala Outcrop",lat:54.026396,lng:23.959401,src:"sheet",fee:"Nemokama",url:"https://druskininkai.lt/",
+lt:"Rami apžvalgos vieta prie Nemuno, kur matomas upės slėnis ir miškingos pakrantės. Pavadinimas siejamas su netoliese esančia Meilės sala.",
+en:"A peaceful viewpoint over the Nemunas and its forested valley, named after the nearby 'Island of Love'."},
+
+{nr:23,region:"Lazdijai",area:"veisiejai",name:"Veisiejų miestelis / istorinė dalis",nameEn:"Veisiejai Town / Historic Centre",lat:54.1000,lng:23.6960,src:"sheet",fee:"Nemokama",url:"https://www.saugoma.lt/teritorijos/veisieju-regioninis-parkas",
+lt:"Nedidelis istorinis Dzūkijos miestelis, kurio charakterį suformavo ežerai. Išlikusi istorinė dalis, dvaro parkas ir Šv. Jurgio bažnyčia.",
+en:"A small historic Dzūkija town shaped by lakes. It retains a historic centre, manor park and the Church of St George."},
+
+{nr:24,region:"Lazdijai",area:"veisiejai",name:"Veisiejų dvaro parkas",nameEn:"Veisiejai Manor Park",lat:54.099180,lng:23.693392,src:"sheet",fee:"Nemokama",url:"https://www.saugoma.lt/teritorijos/veisieju-regioninis-parkas",
+lt:"Išlikusi buvusios dvaro sodybos dalis prie Ančios ežero – senas parkas, rūmų fligelis ir brandūs medžiai.",
+en:"A surviving part of the former estate beside Lake Ančia: the old park, a wing of the manor and mature trees."},
+
+{nr:25,region:"Lazdijai",area:"veisiejai",name:"Snaigyno–Veisiejų apžvalgos bokštas",nameEn:"Snaigynas–Veisiejai Observation Tower",lat:54.101309,lng:23.722113,src:"sheet",fee:"Nemokama",url:"https://www.saugoma.lt/teritorijos/veisieju-regioninis-parkas",
+lt:"15 m aukščio bokštas prie Snaigyno ežero. Atsiveria vingiuotos pakrantės, miškai ir salos. Pats bokštas išsiskiria į viršų platėjančia konstrukcija.",
+en:"A 15-metre tower beside Lake Snaigynas, with views of the winding shoreline, forests and islands. The structure widens distinctively towards the top."},
+
+{nr:26,region:"Lazdijai",area:"veisiejai",name:"Veisiejų regioninio parko lankytojų centras",nameEn:"Veisiejai Regional Park Visitor Centre",lat:54.09960,lng:23.69280,src:"approx",fee:"Dalis / ekspozicija gali būti mokama",url:"https://saugoma.lt/lt/objektai/objektai-veisieju-regioninio-parko-lankytoju-centras",
+lt:"Įsikūręs buvusio dvaro rūmų fligelyje. Ekspozicija „Gyvenimas tarp vandenų“ pasakoja apie kalvotą, miškingą ir ežeringą kraštą. Vienas įdomiausių gyventojų – europinė medvarlė.",
+en:"Housed in the surviving wing of the former manor. The exhibition 'Life Among the Waters' presents the hilly, forested, lake-filled region. One notable inhabitant is the European tree frog."},
+
+{nr:27,region:"Lazdijai",area:"veisiejai",name:"Ančios ežeras",nameEn:"Lake Ančia",lat:54.10500,lng:23.68500,src:"approx",fee:"Nemokama",url:"https://www.atraskdzukija.lt/lankytinos-vietos/ancios-ezeras/",
+lt:"Vienas gražiausių Pietų Lietuvos ežerų ir svarbiausias Veisiejų kraštovaizdžio elementas. Ilgas, vingiuotas ežeras primena plačią upę ir supa Veisiejų miestą.",
+en:"One of the most beautiful lakes in southern Lithuania and the defining feature of the Veisiejai landscape. Long and winding, it resembles a broad river wrapping around the town."},
+
+{nr:40,region:"Lazdijai",area:"veisiejai",name:"Šiaurinės Ančios pakrantės pažintinis takas",nameEn:"Northern Ančia Shore Nature Trail",lat:54.11200,lng:23.68800,src:"approx",fee:"Nemokama",url:"https://www.saugoma.lt/teritorijos/veisieju-regioninis-parkas",
+lt:"Leidžia Veisiejų regioninį parką pažinti iš arti: ežeras, šlapynės ir miškai sudaro įvairias buveines paukščiams ir varliagyviams. Regionas garsėja europinėmis medvarlėmis.",
+en:"Lake, wetland and forest habitats meet here, creating valuable environments for birds and amphibians. The region is known for its European tree frogs."},
+
+{nr:41,region:"Lazdijai",area:"veisiejai",name:"Snaigyno ežeras",nameEn:"Lake Snaigynas",lat:54.10500,lng:23.73000,src:"approx",fee:"Nemokama",url:"https://www.saugoma.lt/teritorijos/veisieju-regioninis-parkas",
+lt:"Išsiskiria vingiuotomis pakrantėmis ir salomis, kurias ypač gražu matyti iš aukštai. Geriausia jungti su šalia esančiu apžvalgos bokštu.",
+en:"Notable for its winding shoreline and islands, best appreciated from above. Works well combined with the nearby observation tower."},
+
+{nr:39,region:"Lazdijai",area:"veisiejai",name:"Vilko šaltinis",nameEn:"Vilkas Spring",lat:54.11800,lng:23.69600,src:"approx",fee:"Nemokama",url:"https://www.saugoma.lt/teritorijos/veisieju-regioninis-parkas",
+lt:"Saugomas gamtos paveldo objektas Veisiejų regioniniame parke. Samanos, paparčiai ir seni medžiai suteikia vietai beveik pasakišką atmosferą.",
+en:"A protected natural heritage site in Veisiejai Regional Park. Moss, ferns and old trees give the spring an almost fairy-tale atmosphere."},
+
+{nr:36,region:"Lazdijai",area:"veisiejai",name:"Vainežerio dvaro parkas",nameEn:"Vainežeris Manor Park",lat:54.12420,lng:23.74330,src:"approx",fee:"Nemokama",url:"https://www.saugoma.lt/teritorijos/veisieju-regioninis-parkas",
+lt:"Saugo mažiau žinomą Veisiejų krašto istorijos sluoksnį: dvaro sodybos fragmentai, senas parkas, o netoliese – senovinis gynybinis įtvirtinimas „Okopka“.",
+en:"Preserves a lesser-known layer of the region's history: fragments of the former estate, an old park, and the ancient earthwork known as 'Okopka' nearby."},
+
+{nr:37,region:"Lazdijai",area:"veisiejai",name:"Šlavantų piliakalnis",nameEn:"Šlavantai Hillfort",lat:54.16900,lng:23.75900,src:"approx",fee:"Nemokama",url:"https://www.atraskdzukija.lt/lankytinos-vietos/slavantu-piliakalnis-su-senoves-gyvenviete/",
+lt:"Piliakalnis su senovės gyvenviete ežeringame ir miškingame kraštovaizdyje. Istorinis objektas beveik susilieja su ežero ir pušyno aplinka.",
+en:"A hillfort with an ancient settlement in a lake-filled, forested landscape. The historical site almost blends into the surrounding lake and pine forest."},
+
+{nr:42,region:"Lazdijai",area:"veisiejai",name:"Šlavanto ežeras",nameEn:"Lake Šlavantas",lat:54.16900,lng:23.76200,src:"approx",fee:"Nemokama",url:"https://www.saugoma.lt/teritorijos/veisieju-regioninis-parkas",
+lt:"Miškų apsuptas ežeras labai kalvotame kraštovaizdyje. Ne toks garsus kaip Dusia – todėl leidžia pajusti ramesnę Dzūkijos pusę.",
+en:"A forest-framed lake in hilly terrain. Far less famous than Dusia, which is part of its appeal: a quieter, less touristy side of Dzūkija."},
+
+{nr:38,region:"Lazdijai",area:"veisiejai",name:"Šlavanto kraštovaizdis / regykla",nameEn:"Šlavantas Landscape / Viewpoint",lat:54.17200,lng:23.76800,src:"approx",fee:"Nemokama",url:"https://www.saugoma.lt/teritorijos/veisieju-regioninis-parkas",
+lt:"Viena vietų, kur geriausiai atsiskleidžia laukinis Veisiejų regioninio parko charakteris: tarp pušynų išsimėtę ežerai, ledynų suformuotas reljefas.",
+en:"One of the best places to experience the wilder character of Veisiejai Regional Park: lakes scattered among pine forests and constantly rising and falling glacial terrain."},
+
+{nr:33,region:"Lazdijai",area:"lazdijai-siaure",name:"Rudaminos piliakalnis",nameEn:"Rudamina Hillfort",lat:54.22600,lng:23.51800,src:"approx",fee:"Nemokama",url:"https://www.lazdijai-turizmas.lt/lankytinos-vietos/rudaminos-piliakalnis-su-gyvenviete/",
+lt:"Vienas ryškiausių Lazdijų krašto senųjų gynybinių centrų. Statūs šlaitai ir aukšta aikštelė primena laikus, kai tokios kalvos buvo įtvirtintų gyvenviečių ir medinių pilių vietos.",
+en:"One of the most prominent ancient defensive sites in the Lazdijai region. Steep slopes and an elevated plateau recall fortified settlements and wooden castles."},
+
+{nr:34,region:"Lazdijai",area:"lazdijai-siaure",name:"Rudaminos Švč. Trejybės bažnyčia",nameEn:"Rudamina Holy Trinity Church",lat:54.22440,lng:23.52360,src:"approx",fee:"Nemokama",url:"https://www.lazdijai-turizmas.lt/",
+lt:"Vienas svarbiausių miestelio architektūrinių akcentų, natūraliai papildantis netoliese esančio piliakalnio lankymą.",
+en:"One of Rudamina's main architectural landmarks, naturally complementing a visit to the nearby hillfort."},
+
+{nr:35,region:"Lazdijai",area:"lazdijai-siaure",name:"Aštriosios Kirsnos dvaras",nameEn:"Aštrioji Kirsna Manor",lat:54.30370,lng:23.45730,src:"approx",fee:"Dalis / ekspozicija gali būti mokama",url:"https://countryside.lt/sightseeing-places/astriosios-kirsnos-dvaras/",
+lt:"Viena didžiausių išlikusių dvaro sodybų Dzūkijoje: 19 istorinių pastatų, parkas ir tvenkiniai. Minimas nuo XVI a.",
+en:"One of the largest surviving manor estates in Dzūkija, with 19 historic buildings, a park and ponds. Recorded since the 16th century."},
+
+{nr:29,region:"Lazdijai",area:"meteliai",name:"Dusios ežeras",nameEn:"Lake Dusia",lat:54.36300,lng:23.59500,src:"approx",fee:"Nemokama",url:"https://saugoma.lt/teritorijos/meteliu-regioninis-parkas",
+lt:"Vienas didžiausių Lietuvos ežerų ir didžiausias Dzūkijoje. Dėl atviro vandens ploto vietiniai jį vadina „Dzūkų jūra“.",
+en:"One of Lithuania's largest lakes and the largest in Dzūkija. Because of its vast open water, locals call it the 'Sea of Dzūkija'."},
+
+{nr:30,region:"Lazdijai",area:"meteliai",name:"Metelių regioninio parko lankytojų centras",nameEn:"Meteliai Regional Park Visitor Centre",lat:54.34870,lng:23.64700,src:"approx",fee:"Dalis / ekspozicija gali būti mokama",url:"https://saugoma.lt/teritorijos/meteliu-regioninis-parkas",
+lt:"Geriausia vieta pradėti pažintį su Metelių kraštu. Parkas saugo ne tik didžiuosius ežerus, bet ir retas rūšis – tarp jų balinį vėžlį.",
+en:"The best place to begin exploring the Meteliai region. The park protects not only its great lakes but rare species, including the European pond turtle."},
+
+{nr:28,region:"Lazdijai",area:"meteliai",name:"Metelių apžvalgos bokštas",nameEn:"Meteliai Observation Tower",lat:54.34800,lng:23.64400,src:"approx",fee:"Nemokama",url:"https://saugoma.lt/teritorijos/meteliu-regioninis-parkas",
+lt:"Kyla virš atviro didžiųjų ežerų kraštovaizdžio. Iš jo apžvelgiami Dusios, Metelio ir Obelijos ežerai – svarbios migruojančių vandens paukščių vietos.",
+en:"Rises above an open landscape of great lakes — Dusia, Metelys and Obelija — which are important stopovers for migrating waterbirds."},
+
+{nr:17,region:"Lazdijai",area:"meteliai",name:"Metelių regioninio parko aukštapelkė",nameEn:"Meteliai Regional Park Raised Bog",lat:54.34500,lng:23.68000,src:"approx",fee:"Nemokama",url:"https://saugoma.lt/teritorijos/meteliu-regioninis-parkas",
+lt:"Medinis takas per šlapią pelkės paviršių. Aukštapelkės vandenį gauna iš kritulių, todėl susidaro rūgšti, maisto medžiagų skurdi aplinka, kurioje gyvena tik prisitaikę augalai.",
+en:"A boardwalk across soft, wet terrain. Raised bogs get most of their water from rainfall, creating acidic, nutrient-poor conditions where only specially adapted plants thrive."},
+
+{nr:31,region:"Lazdijai",area:"meteliai",name:"Pažintinis takas Prelomciškės kalvomis",nameEn:"Prelomciškė Hills Nature Trail",lat:54.37200,lng:23.56100,src:"approx",fee:"Nemokama",url:"https://saugoma.lt/lt/objektai/objektai-pesciuju-pazintinis-takas-prelomciskes-kalvomis",
+lt:"Maždaug 3,2 km takas per ledynmečio suformuotas kalvas palei Dusią. Paukščių migracijų metu stebimi gausūs vandens paukščių būriai; pakrantėse – bebrų veiklos pėdsakai.",
+en:"A roughly 3.2 km trail across Ice Age hills beside Lake Dusia. Large numbers of waterbirds appear during migration, and beaver activity is visible along the shore."},
+
+{nr:32,region:"Lazdijai",area:"meteliai",name:"Prelomciškės piliakalnis",nameEn:"Prelomciškė Hillfort",lat:54.37700,lng:23.56200,src:"approx",fee:"Nemokama",url:"https://saugoma.lt/lt/objektai/objektai-prelomciskes-piliakalnis",
+lt:"Ant vakarinio Dusios kranto; naudotas nuo I tūkstantmečio iki viduramžių. Apylinkėse aptinkama jotvingių kultūros pėdsakų. Nuo jo – viena gražiausių Dusios panoramų.",
+en:"On the western shore of Lake Dusia, used from the first millennium into the medieval period. Traces of Yotvingian culture have been found nearby, and the panorama over Dusia is among the finest."},
+
+{nr:43,region:"Lazdijai",area:"meteliai",name:"Papėčių piliakalnis",nameEn:"Papėčiai Hillfort",lat:54.33000,lng:23.61000,src:"approx",fee:"Nemokama",url:"https://saugoma.lt/lt/objektai/objektai-papeciu-piliakalnis",
+lt:"Vienas didesnių Metelių regioninio parko piliakalnių (~10 m aukščio kalva). Viena iš nedaugelio vietų, iš kurios matomi visi trys dideli parko ežerai.",
+en:"One of the larger hillforts in Meteliai Regional Park (a hill about 10 m high). One of the few places from which all three of the park's major lakes can be seen."},
+
+{nr:44,region:"Lazdijai",area:"meteliai",name:"Giraitės piliakalnis",nameEn:"Giraitė Hillfort",lat:54.34000,lng:23.58000,src:"approx",fee:"Nemokama",url:"https://saugoma.lt/teritorijos/meteliu-regioninis-parkas",
+lt:"Mažiau žinomas nei Prelomciškės ar Rudaminos piliakalniai, todėl tinka norintiems atrasti ramesnes vietas. Dalis platesnio Pietų Lietuvos piliakalnių tinklo.",
+en:"Less well known than Prelomciškė or Rudamina, and better suited to visitors looking for quieter places. Part of the wider network of hillforts in southern Lithuania."}
+];
+
+const AREAS = {
+  "all":            {label:"Visi objektai / All locations",           center:[54.19,23.79], zoom:10},
+  "dr-centras":     {label:"Druskininkų centras / Town centre",       center:[54.0195,23.9760], zoom:14},
+  "dr-regionas":    {label:"Druskininkų kraštas / Around Druskininkai",center:[54.035,23.975], zoom:11},
+  "veisiejai":      {label:"Veisiejų regioninis parkas",              center:[54.130,23.720], zoom:11},
+  "meteliai":       {label:"Metelių regioninis parkas (Dusia)",       center:[54.352,23.615], zoom:11},
+  "lazdijai-siaure":{label:"Rudamina ir Aštrioji Kirsna",             center:[54.265,23.490], zoom:11}
+};
+
+</script>
+<script>
+const COL = {Druskininkai:"#c0392b", Lazdijai:"#1f6f8b"};
+const map = L.map('map',{scrollWheelZoom:true}).setView(AREAS.all.center, AREAS.all.zoom);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19, attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+
+const markers = {};
+PLACES.forEach(p=>{
+  const c = COL[p.region];
+  const ring = p.src==='approx' ? '#e6a817' : '#fff';
+  const icon = L.divIcon({className:'', iconSize:[26,26], iconAnchor:[13,13], popupAnchor:[0,-13],
+    html:`<div style="width:26px;height:26px;border-radius:50%;background:${c};border:3px solid ${ring};
+          box-shadow:0 1px 4px rgba(0,0,0,.4);color:#fff;font:700 11px/20px -apple-system,Segoe UI,sans-serif;
+          text-align:center">${p.nr}</div>`});
+  const m = L.marker([p.lat,p.lng],{icon}).addTo(map);
+  const link = p.url ? `<a href="${p.url}" target="_blank" rel="noopener">Daugiau informacijos ↗</a>` : '';
+  m.bindPopup(`<div class="pop-t">${p.nr}. ${p.name}</div>
+    <div class="pop-en">${p.nameEn}</div>
+    <p class="pop-b">${p.lt}</p>
+    <p class="pop-b en">${p.en}</p>
+    <div class="pop-f"><span class="badge">${p.fee}</span>${p.src==='approx'?'<span class="badge approx">koordinatės apytikslės</span>':''}<br>
+    <span style="font-size:10px;color:#9aa3ac">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</span> &nbsp;
+    <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">Google Maps ↗</a><br>${link}</div>`);
+  markers[p.nr]=m;
+});
+
+const sel = document.getElementById('area');
+Object.entries(AREAS).forEach(([k,v])=>{
+  const o=document.createElement('option'); o.value=k; o.textContent=v.label; sel.appendChild(o);
+});
+sel.onchange = ()=>{ const a=AREAS[sel.value]; map.setView(a.center,a.zoom); render(); };
+
+const chips=[...document.querySelectorAll('.chip')];
+chips.forEach(c=>c.onclick=()=>{c.classList.toggle('on'); render();});
+document.getElementById('q').oninput = render;
+
+function visible(){
+  const on = chips.filter(c=>c.classList.contains('on')).map(c=>c.dataset.r);
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const area = sel.value;
+  return PLACES.filter(p=> on.includes(p.region)
+    && (area==='all' || p.area===area)
+    && (!q || (p.name+' '+p.nameEn).toLowerCase().includes(q)));
+}
+
+function render(){
+  const vis = visible(); const ids=new Set(vis.map(p=>p.nr));
+  PLACES.forEach(p=>{ const m=markers[p.nr];
+    if(ids.has(p.nr)){ if(!map.hasLayer(m)) m.addTo(map); } else { if(map.hasLayer(m)) map.removeLayer(m); } });
+  const list=document.getElementById('list'); list.innerHTML='';
+  vis.sort((a,b)=>a.nr-b.nr).forEach(p=>{
+    const d=document.createElement('div'); d.className='item';
+    d.innerHTML=`<div class="num" style="background:${COL[p.region]};${p.src==='approx'?'outline:2px solid #e6a817':''}">${p.nr}</div>
+      <div><div class="nm">${p.name}</div><div class="meta">${p.region} · ${p.fee}</div></div>`;
+    d.onclick=()=>{ map.setView([p.lat,p.lng], Math.max(map.getZoom(),14)); markers[p.nr].openPopup(); };
+    list.appendChild(d);
+  });
+  if(!vis.length) list.innerHTML='<div style="padding:16px;font-size:12px;color:#7b8590">Nieko nerasta.</div>';
+}
+render();
+</script>
+</body>
+</html>
