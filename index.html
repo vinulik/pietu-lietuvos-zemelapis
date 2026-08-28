@@ -72,9 +72,15 @@
       <div class="chips" id="regionChips"></div>
     </div>
     <div id="legend">
-      <span class="lg" style="border:2px solid #fff;box-shadow:0 0 0 1px #cfd4d9"></span>Tiksli vieta (koordinatės iš lentelės)<br>
-      <span class="lg" style="border:2px solid #6fb1e0"></span>Rasta pagal adresą<br>
-      <span class="lg" style="border:2px solid #f2c200"></span>Rasta pagal pavadinimą – apytiksliai
+      <strong style="color:#4a545e">Spalva – juosta</strong><br>
+      <span class="lg" style="background:#c0392b"></span>Druskininkai ir apylinkės<br>
+      <span class="lg" style="background:#1d3f7a"></span>Leipalingis ir Veisiejai<br>
+      <span class="lg" style="background:#1e6b3a"></span>Lazdijai, Seirijai, Dusia, Metelys
+      <div style="border-top:1px solid #eceff1;margin:7px 0 6px"></div>
+      <strong style="color:#4a545e">Apvadas – tikslumas</strong><br>
+      <span class="lg" style="background:#9aa3ac;border:2px solid #fff;box-shadow:0 0 0 1px #cfd4d9"></span>Tiksli vieta (koordinatės iš lentelės)<br>
+      <span class="lg" style="background:#9aa3ac;border:2px solid #6fb1e0"></span>Rasta pagal adresą<br>
+      <span class="lg" style="background:#9aa3ac;border:2px solid #f2c200"></span>Rasta pagal pavadinimą – apytiksliai
     </div>
     <div id="missing"></div>
     <div id="list"></div>
@@ -111,29 +117,44 @@ const LT_BOUNDS = {latMin:53.8, latMax:56.5, lngMin:20.9, lngMax:26.9};
 
 // Minimali atsarginė kopija (jei Google nepasiekiamas) – tik smeigtukai
 const FALLBACK = [
-[1,"Druskininkai","Lynų kelias",54.0238,23.9725,1],[2,"Druskininkai","Gydyklų parko muzikinis fontanas",54.0224,23.977,2],
-[3,"Druskininkai","Vijūnėlės parkas ir Druskonio ežeras",54.018,23.9865,2],[4,"Druskininkai","K. Dineikos sveikatingumo parkas",54.0197,23.9744,2],
-[5,"Druskininkai","Druskininkų miesto muziejus – vila „Linksma“",54.0163,23.9799,2],[6,"Druskininkai","Girios Aidas",54.009,23.9865,2],
-[7,"Druskininkai","Grūto parkas",54.022,24.079,1],[8,"Druskininkai","Švč. Mergelės Marijos Škaplierinės bažnyčia",54.017392,23.974722,1],
-[10,"Druskininkai","Raigardo slėnis",54.0,23.95,2],[11,"Druskininkai","Švendubrės Velnio akmuo",53.987,23.98,2],
-[12,"Druskininkai","Grožio šaltinis",54.022839,23.97684,1],[13,"Druskininkai","Leipalingio dvaras",54.098228,23.86022,1],
-[14,"Druskininkai","Černiauskų (Leipalingio) piliakalnis",54.070273,23.867167,1],[15,"Druskininkai","A. Česnulio skulptūrų parkas",53.9902,24.0375,1],
-[16,"Druskininkai","Apverstas namas",54.019519,23.974171,1],[18,"Druskininkai","Saulės takas palei Ratnyčėlę",54.005245,23.99131,1],
-[19,"Druskininkai","Lenktas tiltelis ir Ratnyčėlės žiotys",54.018883,23.980342,1],
-[20,"Druskininkai","Liškiavos dominikonų vienuolynas ir Švč. Trejybės bažnyčia",54.080326,24.057755,1],
-[21,"Druskininkai","Druskininkų mineralinio vandens biuvetė",54.021635,23.977141,1],[22,"Druskininkai","Meilės salos atodanga",54.026396,23.959401,1],
-[23,"Lazdijai","Veisiejų miestelis / istorinė dalis",54.1,23.696,1],[24,"Lazdijai","Veisiejų dvaro parkas",54.09918,23.693392,1],
-[25,"Lazdijai","Snaigyno–Veisiejų apžvalgos bokštas",54.101309,23.722113,1],[26,"Lazdijai","Veisiejų regioninio parko lankytojų centras",54.0996,23.6928,3],
-[27,"Lazdijai","Ančios ežeras",54.105,23.685,3],[17,"Lazdijai","Metelių regioninio parko aukštapelkė",54.345,23.68,3],
-[28,"Lazdijai","Metelių apžvalgos bokštas",54.348,23.644,3],[29,"Lazdijai","Dusios ežeras",54.363,23.595,3],
-[30,"Lazdijai","Metelių regioninio parko lankytojų centras",54.3487,23.647,3],[31,"Lazdijai","Pėsčiųjų pažintinis takas Prelomciškės kalvomis",54.372,23.561,3],
-[32,"Lazdijai","Prelomciškės piliakalnis",54.377,23.562,3],[33,"Lazdijai","Rudaminos piliakalnis",54.226,23.518,3],
-[34,"Lazdijai","Rudaminos Švč. Trejybės bažnyčia",54.2244,23.5236,3],[35,"Lazdijai","Aštriosios Kirsnos dvaras",54.3037,23.4573,3],
-[36,"Lazdijai","Vainežerio dvaro parkas",54.1242,23.7433,3],[37,"Lazdijai","Šlavantų piliakalnis",54.169,23.759,3],
-[38,"Lazdijai","Šlavanto kraštovaizdis / regykla",54.172,23.768,3],[39,"Lazdijai","Vilko šaltinis",54.118,23.696,3],
-[40,"Lazdijai","Šiaurinės Ančios ežero pakrantės pažintinis takas",54.112,23.688,3],[41,"Lazdijai","Snaigyno ežeras",54.105,23.73,3],
-[42,"Lazdijai","Šlavanto ežeras",54.169,23.762,3],[43,"Lazdijai","Papėčių piliakalnis",54.33,23.61,3],
-[44,"Lazdijai","Giraitės piliakalnis",54.34,23.58,3]
+["1","Lazdijai","Veisiejų dvaras/ Veisiejų regioninio parko lankytojų centras",54.099926,23.69295,1],
+["2","Lazdijai","Veisiejų dvaro parko estrada",54.099089,23.691773,1],
+["3","Lazdijai","Veisiejų parko uosis",54.098524,23.691289,1],
+["4","Lazdijai","Veisiejų muzikinis fontanas",54.098284,23.694041,1],
+["5","Lazdijai","Veisiejų dvaro parko vaikų žaidimų aikštelė",54.098973,23.693991,1],
+["6","Lazdijai","Veisiejų Santarvės parkas",54.100897,23.693228,1],
+["7","Lazdijai","Veisiejų Šv. Jurgio bažnyčia",54.10116,23.69525,1],
+["8","Lazdijai","Snaigyno–Veisiejų apžvalgos bokštas",54.101309,23.722113,1],
+["9","Lazdijai","Ančios ežero šiaurinės apyežerės takas",54.106643,23.688568,1],
+["10","Lazdijai","Metelių regioninio parko aukštapelkė",54.276229,23.748246,1],
+["11","Lazdijai","Metelių apžvalgos bokštas",54.29561,23.742619,1],
+["12","Lazdijai","Dusios ežeras",54.283297,23.740035,1],
+["","Lazdijai","Rudaminos piliakalnis",54.284278,23.441238,1],
+["","Lazdijai","Rudaminos Švč. Trejybės bažnyčia",54.288583,23.44879,1],
+["","Lazdijai","Aštriosios Kirsnos dvaras",54.302758,23.3928,1],
+["13","Druskininkai","Lynų kelias",54.023806,23.9725,1],
+["14","Druskininkai","Gydyklų parko muzikinis fontanas",54.020961,23.97508,1],
+["15","Druskininkai","K. Dineikos sveikatingumo parkas",54.011615,23.979073,1],
+["16","Druskininkai","Švč. Mergelės Marijos Škaplierinės bažnyčia",54.01749,23.974585,1],
+["17","Druskininkai","Grožio šaltinis",54.022839,23.97684,1],
+["18","Druskininkai","Apverstas namas",54.019519,23.974171,1],
+["19","Druskininkai","Lenktas tiltelis",54.018883,23.980342,1],
+["20","Druskininkai","Druskininkų mineralinio vandens biuvetė",54.021635,23.977141,1],
+["21","Druskininkai","Girios Aidas",54.007021,24.003603,1],
+["22","Druskininkai","Grūto parkas",54.022,24.079,1],
+["23","Druskininkai","Raigardo slėnis",53.950704,23.986183,1],
+["24","Druskininkai","Švendubrės Velnio akmuo",53.985219,23.929015,1],
+["25","Druskininkai","Leipalingio dvaras",54.098228,23.86022,1],
+["26","Druskininkai","Černiauskų (Leipalingio) piliakalnis",54.070273,23.867167,1],
+["27","Druskininkai","A. Česnulio skulptūrų parkas",53.9902,24.0375,1],
+["28","Druskininkai","Saulės takas palei Ratnyčėlę",54.005245,23.99131,1],
+["29","Druskininkai","Liškiavos dominikonų vienuolynas ir Švč. Trejybės bažnyčia",54.080326,24.057755,1],
+["30","Druskininkai","Meilės salos atodanga",54.026396,23.959401,1],
+["","Druskininkai","Mikalojaus Konstantino Čiurlionio suolelis",54.015976,23.975215,1],
+["31","Druskininkai","Druskininkų miesto muziejus – vila „Linksma“",54.016709,23.973448,1],
+["32","Druskininkai","Vijūnėlės parkas",54.015643,23.96861,1],
+["33","Druskininkai","Druskininkų senosios miesto kapinės",54.012981,23.973884,1],
+["34","Druskininkai","Mergelių Akys",54.010535,23.970586,1]
 ];
 
 /* Įmontuotas koordinačių podėlis. Neprivalomas geocode.json failas gali jį papildyti
@@ -173,12 +194,12 @@ const EMBEDDED_GEO = {
 };
 
 const AREAS = {
-  "all":            {label:"Visi objektai / All locations",            center:[54.19,23.79],   zoom:10},
-  "dr-centras":     {label:"Druskininkų centras / Town centre",        center:[54.0195,23.9760],zoom:14},
-  "dr-regionas":    {label:"Druskininkų kraštas / Around Druskininkai",center:[54.035,23.975], zoom:11},
-  "veisiejai":      {label:"Veisiejų regioninis parkas",               center:[54.130,23.720], zoom:11},
-  "meteliai":       {label:"Metelių regioninis parkas (Dusia)",        center:[54.352,23.615], zoom:11},
-  "lazdijai-siaure":{label:"Rudamina ir Aštrioji Kirsna",              center:[54.265,23.490], zoom:11}
+  "all":            {label:"Visi objektai / All locations",            center:[54.13,23.74],  zoom:9},
+  "dr-centras":     {label:"Druskininkų centras / Town centre",        center:[54.018,23.975],zoom:14},
+  "dr-regionas":    {label:"Druskininkų kraštas / Around Druskininkai",center:[54.02,23.97],  zoom:10},
+  "veisiejai":      {label:"Veisiejai ir Ančia",                       center:[54.102,23.705],zoom:13},
+  "meteliai":       {label:"Metelių regioninis parkas (Dusia)",        center:[54.285,23.744],zoom:12},
+  "lazdijai-siaure":{label:"Rudamina ir Aštrioji Kirsna",              center:[54.292,23.427],zoom:12}
 };
 
 /* ============================================================
@@ -205,22 +226,55 @@ function parseCSV(text){
   return rows;
 }
 
-// Iš laisvo teksto ištraukia pirmą tinkamą "lat, lng" porą
+const inLT = (lat,lng) => isFinite(lat)&&isFinite(lng)&&
+  lat>=LT_BOUNDS.latMin&&lat<=LT_BOUNDS.latMax&&lng>=LT_BOUNDS.lngMin&&lng<=LT_BOUNDS.lngMax;
+
+// Laipsniai/minutės/sekundės, pvz. 54°01'25.7"N 23°58'21.0"E
+function parseDMS(s){
+  const re=/(\d{1,3})\s*°\s*(\d{1,2})\s*['′’]\s*([\d.,]+)\s*["″”]?\s*([NSEW])/gi;
+  const o={}; let m;
+  while((m=re.exec(s))){
+    let v=(+m[1])+(+m[2])/60+parseFloat(m[3].replace(',','.'))/3600;
+    const h=m[4].toUpperCase();
+    if(h==='S'||h==='W') v=-v;
+    o[(h==='N'||h==='S')?'lat':'lng']=v;
+  }
+  return (o.lat!==undefined&&o.lng!==undefined&&inLT(o.lat,o.lng))?[o.lat,o.lng]:null;
+}
+
+// Iš laisvo teksto ištraukia koordinates: dešimtaines arba DMS
 function parseCoords(s){
   if(!s) return null;
+  const d=parseDMS(s); if(d) return d;
   const m = s.replace(/,\s*/g,',').match(/(-?\d{1,3}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)/);
   if(!m) return null;
   const lat=parseFloat(m[1].replace(',','.')), lng=parseFloat(m[2].replace(',','.'));
-  if(!isFinite(lat)||!isFinite(lng)) return null;
-  if(lat<LT_BOUNDS.latMin||lat>LT_BOUNDS.latMax||lng<LT_BOUNDS.lngMin||lng>LT_BOUNDS.lngMax) return null;
-  return [lat,lng];
+  return inLT(lat,lng)?[lat,lng]:null;
+}
+
+/* Trys juostos tolstant nuo Druskininkų. Priskiriama pagal koordinates, o ne pagal
+   „Regionas" stulpelį, nes Leipalingis priklauso Druskininkų savivaldybei, bet
+   geografiškai patenka į antrą juostą.
+     1 – Druskininkai ir artimiausios apylinkės (įsk. Nemuno slėnį iki Liškiavos)
+     2 – Leipalingis ir Veisiejai
+     3 – Lazdijai, Seirijai, Dusia, Metelys                                        */
+const BANDS = {
+  1:{color:'#c0392b', label:'Druskininkai ir apylinkės'},
+  2:{color:'#1d3f7a', label:'Leipalingis ir Veisiejai'},
+  3:{color:'#1e6b3a', label:'Lazdijai, Seirijai, Dusia, Metelys'}
+};
+
+function assignBand(lat,lng){
+  if(lat>=54.20) return 3;              // Lazdijai, Seirijai, Dusia, Metelys
+  if(lat<54.06 || lng>=24.00) return 1; // Druskininkai + Nemuno slėnis (Grūtas, Liškiava)
+  return 2;                             // Leipalingis, Veisiejai
 }
 
 function assignArea(lat,lng,region){
   if(lat>=54.005&&lat<=54.035&&lng>=23.955&&lng<=23.995) return 'dr-centras';
   if(region==='Druskininkai') return 'dr-regionas';
-  if(lat>=54.28&&lng>=23.50&&lng<=23.75) return 'meteliai';
-  if(lat>=54.05&&lat<=54.26&&lng>=23.60&&lng<=23.85) return 'veisiejai';
+  if(lat>=54.25&&lng>=23.50&&lng<=23.80) return 'meteliai';
+  if(lat>=54.05&&lat<=54.25&&lng>=23.60&&lng<=23.85) return 'veisiejai';
   return 'lazdijai-siaure';
 }
 
@@ -249,7 +303,7 @@ async function nominatim(query){
 /* ============================================================
    ŽEMĖLAPIS
    ============================================================ */
-const COL={Druskininkai:'#c0392b', Lazdijai:'#1f6f8b'};
+const bandColor = p => (BANDS[p.band]||{}).color || '#666';
 const RING={1:'#ffffff', 2:'#6fb1e0', 3:'#f2c200'};
 const TIER_LABEL={1:'', 2:'rasta pagal adresą', 3:'rasta pagal pavadinimą – apytiksliai'};
 
@@ -260,13 +314,15 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
 let PLACES=[], markers={}, GEO={byAddress:{},byName:{}};
 
 function makeMarker(p){
+  const lbl = p.nr || '•';
+  const fs  = lbl.length>2 ? 9 : 11;
   const icon=L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-13],
-    html:`<div style="width:26px;height:26px;border-radius:50%;background:${COL[p.region]||'#666'};
+    html:`<div style="width:26px;height:26px;border-radius:50%;background:${bandColor(p)};
       border:3px solid ${RING[p.tier]};box-shadow:0 1px 4px rgba(0,0,0,.4);color:#fff;
-      font:700 11px/20px -apple-system,Segoe UI,sans-serif;text-align:center">${p.nr}</div>`});
+      font:700 ${fs}px/20px -apple-system,Segoe UI,sans-serif;text-align:center">${lbl}</div>`});
   const m=L.marker([p.lat,p.lng],{icon});
   const tb = p.tier>1 ? `<span class="badge t${p.tier}">${TIER_LABEL[p.tier]}</span>` : '';
-  m.bindPopup(`<div class="pop-t">${p.nr}. ${p.name}</div>
+  m.bindPopup(`<div class="pop-t">${p.nr?p.nr+'. ':''}${p.name}</div>
     ${p.lt?`<p class="pop-b">${p.lt}</p>`:''}
     ${p.en?`<p class="pop-b en">${p.en}</p>`:''}
     ${p.fact?`<p class="pop-fact">${p.fact}</p>`:''}
@@ -278,31 +334,41 @@ function makeMarker(p){
   return m;
 }
 
+// Raktas – vidinis p.id, o ne Nr., nes lentelėje Nr. gali kartotis arba būti tuščias
 function buildMarkers(){
   Object.values(markers).forEach(m=>map.removeLayer(m));
   markers={};
-  PLACES.forEach(p=>{ markers[p.nr]=makeMarker(p); });
+  PLACES.forEach(p=>{ markers[p.id]=makeMarker(p); });
+}
+
+// Priartina prie matomų objektų; jei jų nėra – prie numatytos vietos
+function fitTo(vis){
+  if(vis.length>1){ map.fitBounds(L.latLngBounds(vis.map(p=>[p.lat,p.lng])),{padding:[45,45],maxZoom:15}); }
+  else if(vis.length===1){ map.setView([vis[0].lat,vis[0].lng],15); }
+  else { const a=AREAS[$('area').value]; map.setView(a.center,a.zoom); }
 }
 
 function visible(){
-  const on=[...document.querySelectorAll('#regionChips .chip.on')].map(c=>c.dataset.r);
+  const on=[...document.querySelectorAll('#regionChips .chip.on')].map(c=>c.dataset.b);
   const q=norm($('q').value), area=$('area').value;
-  return PLACES.filter(p=> on.includes(p.region)
+  return PLACES.filter(p=> on.includes(String(p.band))
     && (area==='all'||p.area===area)
     && (!q || norm(p.name).includes(q) || norm(p.address).includes(q)));
 }
 
 function render(){
-  const vis=visible(), ids=new Set(vis.map(p=>p.nr));
-  PLACES.forEach(p=>{ const m=markers[p.nr]; if(!m) return;
-    if(ids.has(p.nr)){ if(!map.hasLayer(m)) m.addTo(map); }
+  const vis=visible(), ids=new Set(vis.map(p=>p.id));
+  PLACES.forEach(p=>{ const m=markers[p.id]; if(!m) return;
+    if(ids.has(p.id)){ if(!map.hasLayer(m)) m.addTo(map); }
     else if(map.hasLayer(m)) map.removeLayer(m); });
   const list=$('list'); list.innerHTML='';
-  vis.slice().sort((a,b)=>a.nr-b.nr).forEach(p=>{
+  vis.slice().sort((a,b)=> a.band-b.band
+      || (parseInt(a.nr,10)||9e9)-(parseInt(b.nr,10)||9e9)
+      || a.name.localeCompare(b.name)).forEach(p=>{
     const d=document.createElement('div'); d.className='item';
-    d.innerHTML=`<div class="num" style="background:${COL[p.region]||'#666'};border-color:${RING[p.tier]}">${p.nr}</div>
+    d.innerHTML=`<div class="num" style="background:${bandColor(p)};border-color:${RING[p.tier]};${(p.nr||'').length>2?'font-size:9px':''}">${p.nr||'•'}</div>
       <div><div class="nm">${p.name}</div><div class="meta">${p.region}${p.fee?' · '+p.fee:''}</div></div>`;
-    d.onclick=()=>{ map.setView([p.lat,p.lng],Math.max(map.getZoom(),14)); markers[p.nr].openPopup(); };
+    d.onclick=()=>{ map.setView([p.lat,p.lng],Math.max(map.getZoom(),15)); markers[p.id].openPopup(); };
     list.appendChild(d);
   });
   if(!vis.length) list.innerHTML='<div style="padding:16px;font-size:12px;color:#7b8590">Nieko nerasta.</div>';
@@ -352,9 +418,9 @@ async function load(){
   const csv=await fetchSheet();
 
   if(!csv){
-    PLACES=FALLBACK.map(([nr,region,name,lat,lng,tier])=>({
-      nr,region,name,lat,lng,tier,address:'',lt:'',en:'',fact:'',fee:'',url:'',
-      area:assignArea(lat,lng,region)}));
+    PLACES=FALLBACK.map(([nr,region,name,lat,lng,tier],i)=>({
+      id:'f'+i,nr,region,name,lat,lng,tier,address:'',lt:'',en:'',fact:'',fee:'',url:'',
+      area:assignArea(lat,lng,region), band:assignBand(lat,lng)}));
     buildMarkers(); render();
     setStatus('s-err','Nepavyko pasiekti lentelės. Rodoma atsarginė kopija be aprašymų. '+
       `<a href="https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit" target="_blank" rel="noopener">Atidaryti lentelę ↗</a>`);
@@ -372,7 +438,8 @@ async function load(){
     const name=get('name'); if(!name) continue;
 
     const p={
-      nr: get('nr')||String(i),
+      id: 'r'+i,              // vidinis unikalus raktas
+      nr: get('nr'),          // rodomas numeris (gali kartotis ar būti tuščias)
       region: get('region')||'—',
       name,
       address: get('address'),
@@ -402,7 +469,7 @@ async function load(){
     raw.push(p);
   }
 
-  const place = p => { p.area=assignArea(p.lat,p.lng,p.region); return p; };
+  const place = p => { p.area=assignArea(p.lat,p.lng,p.region); p.band=assignBand(p.lat,p.lng); return p; };
   PLACES=raw.filter(p=>p.lat!==null).map(place);
   buildMarkers(); render();
 
@@ -424,7 +491,7 @@ async function load(){
       if(hit){
         lsCache[(t.kind==='a'?'a:':'n:')+t.key]=hit; saveLs();
         t.p.lat=hit[0]; t.p.lng=hit[1]; t.p.tier = t.kind==='a'?2:3;
-        PLACES.push(place(t.p)); markers[t.p.nr]=makeMarker(t.p);
+        PLACES.push(place(t.p)); markers[t.p.id]=makeMarker(t.p);
         counts[t.p.tier]++; found++;
         render();
       }
@@ -465,10 +532,13 @@ function exportCache(){
 Object.entries(AREAS).forEach(([k,v])=>{
   const o=document.createElement('option'); o.value=k; o.textContent=v.label; $('area').appendChild(o);
 });
-$('area').onchange=()=>{ const a=AREAS[$('area').value]; map.setView(a.center,a.zoom); render(); };
+$('area').onchange=()=>{ render(); fitTo(visible()); };
 $('q').oninput=render;
-['Druskininkai','Lazdijai'].forEach(r=>{
-  const c=document.createElement('div'); c.className='chip on'; c.dataset.r=r; c.textContent=r;
+Object.entries(BANDS).forEach(([k,v])=>{
+  const c=document.createElement('div'); c.className='chip on'; c.dataset.b=k;
+  c.innerHTML=`<span style="display:inline-block;width:9px;height:9px;border-radius:50%;
+    background:${v.color};margin-right:5px;vertical-align:-1px"></span>${v.label}`;
+  c.title=v.label;
   c.onclick=()=>{c.classList.toggle('on');render();};
   $('regionChips').appendChild(c);
 });
