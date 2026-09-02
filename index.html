@@ -167,7 +167,8 @@ const EMBEDDED_GEO = {
     "m. k. čiurlionio g. 59, druskininkai, 66119 druskininkų sav.": [54.01630, 23.97990],
     "m. k. čiurlionio g. 116, druskininkai, 66161 druskininkų sav.": [54.00900, 23.98650],
     "raigardo slėnis, a4, 66443 druskininkų sav.": [54.00000, 23.95000],
-    "švendubrė, 66444 druskininkų sav.": [53.98700, 23.98000]
+    "švendubrė, 66444 druskininkų sav.": [53.98700, 23.98000],
+    "dainavos g. 2, lazdijai, 67122 lazdijų r. sav.": [54.23580, 23.51342]
   },
   byName: {
     "veisiejų regioninio parko lankytojų centras": [54.09960, 23.69280],
@@ -189,7 +190,8 @@ const EMBEDDED_GEO = {
     "snaigyno ežeras": [54.10500, 23.73000],
     "šlavanto ežeras": [54.16900, 23.76200],
     "papėčių piliakalnis": [54.33000, 23.61000],
-    "giraitės piliakalnis": [54.34000, 23.58000]
+    "giraitės piliakalnis": [54.34000, 23.58000],
+    "lazdijų šv. onos bažnyčia": [54.23580, 23.51342]
   }
 };
 
@@ -286,6 +288,35 @@ try{ lsCache = JSON.parse(localStorage.getItem(LS_KEY)||'{}'); }catch(e){ lsCach
 const saveLs = () => { try{ localStorage.setItem(LS_KEY, JSON.stringify(lsCache)); }catch(e){} };
 
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+/* Nominatim nesupranta pilno lietuvisko adreso su pasto kodu ir r. sav. uodega,
+   todel bandome kelis variantus: pilna -> be pasto kodo ir savivaldybes -> gatve + miestas. */
+function addressQueries(addr){
+  const out=[addr+', Lietuva'];
+  const s=addr.replace(/\b\d{5}\b/g,'')
+              .replace(/,?\s*[^,]*\bsav\.\s*$/i,'')
+              .replace(/\s*,(\s*,)+/g,',')
+              .replace(/\s{2,}/g,' ')
+              .replace(/[,\s]+$/,'').trim();
+  if(s) out.push(s+', Lietuva');
+  const parts=s.split(',').map(x=>x.trim()).filter(Boolean);
+  if(parts.length>=2) out.push(parts[0]+', '+parts[parts.length-1]+', Lietuva');
+  return [...new Set(out)];
+}
+
+function nameQueries(name,region){
+  return [...new Set([name+', '+region+', Lietuva', name+', Lietuva'])];
+}
+
+// Bando kelias uzklausas is eiles, laikydamasis ~1 uzklausos per sekunde
+async function geocodeAny(queries){
+  for(const q of queries){
+    const hit=await nominatim(q);
+    if(hit) return hit;
+    await sleep(1100);
+  }
+  return null;
+}
 
 async function nominatim(query){
   const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=lt&q='+encodeURIComponent(query);
@@ -457,13 +488,13 @@ async function load(){
       if(ak){
         const hit=GEO.byAddress[ak]||lsCache['a:'+ak];
         if(hit){ p.lat=hit[0]; p.lng=hit[1]; p.tier=2; }
-        else pending.push({p,kind:'a',key:ak,query:p.address+', Lietuva'});
+        else pending.push({p,kind:'a',key:ak,queries:addressQueries(p.address)});
       } else {
         // 3 pakopa – pavadinimas
         const nk=norm(p.name);
         const hit=GEO.byName[nk]||lsCache['n:'+nk];
         if(hit){ p.lat=hit[0]; p.lng=hit[1]; p.tier=3; }
-        else pending.push({p,kind:'n',key:nk,query:p.name+', '+p.region+', Lietuva'});
+        else pending.push({p,kind:'n',key:nk,queries:nameQueries(p.name,p.region)});
       }
     }
     raw.push(p);
@@ -487,15 +518,19 @@ async function load(){
     setStatus('s-load',`Ieškoma ${pending.length} naujų objektų koordinačių…`);
     let found=0;
     for(const t of pending){
-      const hit=await nominatim(t.query);
+      let hit=await geocodeAny(t.queries), tier = t.kind==='a' ? 2 : 3;
+      // Nepavykus pagal adresa - bandome pagal pavadinima (tada tai jau apytikslu)
+      if(!hit && t.kind==='a'){
+        hit=await geocodeAny(nameQueries(t.p.name,t.p.region));
+        if(hit) tier=3;
+      }
       if(hit){
         lsCache[(t.kind==='a'?'a:':'n:')+t.key]=hit; saveLs();
-        t.p.lat=hit[0]; t.p.lng=hit[1]; t.p.tier = t.kind==='a'?2:3;
+        t.p.lat=hit[0]; t.p.lng=hit[1]; t.p.tier=tier;
         PLACES.push(place(t.p)); markers[t.p.id]=makeMarker(t.p);
-        counts[t.p.tier]++; found++;
+        counts[tier]++; found++;
         render();
       }
-      await sleep(1100);
     }
     const missing=pending.filter(t=>t.p.lat===null);
     done();
